@@ -1,14 +1,29 @@
-import adapter from 'sveltekit-adapter-fastly';
+import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/kit/vite';
+import { mdsvex } from 'mdsvex';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
-  // Consult https://kit.svelte.dev/docs/integrations#preprocessors
-  // for more information about preprocessors
-  preprocess: vitePreprocess(),
+  extensions: ['.svelte', '.md'],
+
+  preprocess: [
+    vitePreprocess(),
+    mdsvex({
+      extensions: ['.md'],
+      layout: {
+        blog: 'src/lib/layouts/blog.svelte'
+      }
+    })
+  ],
 
   kit: {
-    adapter: adapter({ static_publish_config: { kvStoreName: 'clay-frrs-dev-assets' } })
+    adapter: adapter({
+      pages: 'build',
+      assets: 'build',
+      fallback: undefined,
+      precompress: false,
+      strict: true
+    })
   }
 };
 
